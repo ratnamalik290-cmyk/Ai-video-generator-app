@@ -2,63 +2,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Video Generator</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10111f;
-      color: white;
-      text-align: center;
-    }
-    header {
-      padding: 25px;
-      font-size: 25px;
-      font-weight: bold;
-      color: #a78bfa;
-    }
-    .container {
-      padding: 30px 20px;
-      max-width: 550px;
-      margin: auto;
-    }
-    h1 { font-size: 34px; }
-    p { color: #b9b9c9; }
-    textarea {
-      width: 100%;
-      height: 120px;
-      padding: 14px;
-      box-sizing: border-box;
-      border-radius: 12px;
-      background: #202238;
-      color: white;
-      border: 1px solid #555;
-      font-size: 16px;
-    }
-    button {
-      margin-top: 18px;
-      padding: 15px 30px;
-      border: none;
-      border-radius: 12px;
-      background: #8055f5;
-      color: white;
-      font-size: 17px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Generator</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#10111f;
+  color:white;
+  text-align:center;
+}
+.container {
+  max-width:450px;
+  margin:40px auto;
+  padding:20px;
+}
+h1 { color:#a78bfa; }
+input,textarea {
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border-radius:10px;
+  border:1px solid #555;
+  background:#202238;
+  color:white;
+  font-size:16px;
+}
+button {
+  padding:13px;
+  margin:7px 3px;
+  border:0;
+  border-radius:10px;
+  background:#8055f5;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+.full { width:100%; }
+#home { display:none; }
+#message { color:#a78bfa; }
+</style>
 </head>
+
 <body>
-  <header>AI Video Generator</header>
-  <div class="container">
-    <h1>Create Videos with AI</h1>
-    <p>Turn your ideas into amazing videos.</p>
-    <textarea placeholder="Describe your video idea..."></textarea>
-    <br>
-    <button onclick="alert('AI video generation will be connected soon!')">
-      Generate Video
-    </button>
-  </div>
+
+<div class="container">
+
+<h1>AI Video Generator</h1>
+<p>Create amazing videos with AI</p>
+
+<div id="auth">
+  <h2>Welcome</h2>
+  <input id="email" type="email" placeholder="Enter Email">
+  <input id="password" type="password" placeholder="Enter Password">
+
+  <button class="full" onclick="signup()">Sign Up</button>
+  <button class="full" onclick="login()">Login</button>
+  <p id="message"></p>
+</div>
+
+<div id="home">
+  <h2>Welcome to AI Video Generator!</h2>
+  <p id="userEmail"></p>
+
+  <textarea id="prompt"
+  placeholder="Describe your video idea..."></textarea>
+
+  <button class="full" onclick="generateVideo()">
+    Generate Video
+  </button>
+
+  <p id="videoMessage"></p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBm-RpS49vRoNrLDU8aKEOSZjVh1EKAGM",
+  authDomain: "ai-video-generator-app-d08e3.firebaseapp.com",
+  projectId: "ai-video-generator-app-d08e3",
+  storageBucket: "ai-video-generator-app-d08e3.firebasestorage.app",
+  messagingSenderId: "4751560905",
+  appId: "1:4751560905:web:23d2987f5a0d23e8a13d18",
+  measurementId: "G-4QXQE3VLZC"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+function signup() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 6) {
+    message("Enter valid email and password (minimum 6 characters).");
+    return;
+  }
+
+  auth.createUserWithEmailAndPassword(email,password)
+  .then(() => message("Account created successfully!"))
+  .catch(error => message(error.message));
+}
+
+function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  auth.signInWithEmailAndPassword(email,password)
+  .catch(error => message(error.message));
+}
+
+function logout() {
+  auth.signOut();
+}
+
+function message(text) {
+  document.getElementById("message").textContent = text;
+}
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("home").style.display = "block";
+    document.getElementById("userEmail").textContent = user.email;
+  } else {
+    document.getElementById("auth").style.display = "block";
+    document.getElementById("home").style.display = "none";
+  }
+});
+
+function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+
+  if (!prompt) {
+    document.getElementById("videoMessage").textContent =
+      "Please describe your video first.";
+    return;
+  }
+
+  document.getElementById("videoMessage").textContent =
+    "Video generation API will be connected soon!";
+}
+</script>
+
 </body>
 </html>
